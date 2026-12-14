@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>404 · Vikhyat varun</title>
+    <link rel="icon" href="assets/pfp.png" type="image/png">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 50px;
+            background-color: #f8ffe6;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 10vh;
+            text-align: center;
+            gap: 16px;
+        }
+        h1 {
+            font-size: 48px;
+            color: #333;
+        }
+        p {
+            font-size: 18px;
+            color: #666;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            color: #fff;
+            background-color: #0077ff;
+            border: black 3px solid;
+            border-radius: 3px;
+            cursor: pointer;
+            box-shadow: black 4px 5px 0px -1px;
+            transform: translateY(0);
+            transition: background-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease;
+        }
+        button:hover {
+            background-color: #006ad4;
+            transform: translateY(1px);
+            box-shadow: black 2px 3px 0px -1px;
+        }
+        .home-button {
+            display: block;
+            margin: 0 auto 24px;
+        }
+        .game-box {
+            margin: 0 auto;
+            padding: 16px;
+            border: 2px solid #333;
+            border-radius: 8px;
+            background-color: #ffffff;
+            display: block;
+            width: 510px;
+        }
+        .game-box h2 {
+            margin: 0 0 8px;
+            font-size: 22px;
+            color: #222;
+        }
+        .game-row {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .game-buttons {
+            margin-top: 10px;
+        }
+        #guessInput {
+            width: 100px;
+            padding: 8px;
+            border: 2px solid #333;
+            border-radius: 4px;
+            font-size: 16px;
+            text-align: center;
+        }
+        #gameMessage {
+            margin-top: 10px;
+            min-height: 22px;
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div>
+        <h1>Bruhhhhhhhh! 404</h1>
+        <p>The page you're looking for doesn't exist.</p>
+        <p>Next time type something that exists.</p>
+        <button class="home-button" onclick="window.location.href='./'">Go to Home Page</button>
+        <p>OR</p>
+
+        <div class="game-box">
+            <h2>Play Guess Game</h2>
+            <p>Guess the hidden number from 1 to 1000000.</p>
+            <div class="game-row">
+                <input id="guessInput" type="number" min="1" max="1000000" placeholder="1-1000000">
+            </div>
+            <div class="game-row game-buttons">
+                <button id="guessButton" type="button">Guess</button>
+                <button id="resetButton" type="button">Reset</button>
+            </div>
+            <p id="gameMessage">You have 25 tries.</p>
+        </div>
+    </div>
+
+    <script>
+        let targetNumber = Math.floor(Math.random() * 1000000) + 1;
+        let triesLeft = 25;
+
+        const guessInput = document.getElementById('guessInput');
+        const guessButton = document.getElementById('guessButton');
+        const resetButton = document.getElementById('resetButton');
+        const gameMessage = document.getElementById('gameMessage');
+
+        function resetGame() {
+            targetNumber = Math.floor(Math.random() * 1000000) + 1;
+            triesLeft = 25;
+            guessInput.value = '';
+            gameMessage.textContent = 'You have 25 tries.';
+        }
+
+        guessButton.addEventListener('click', function () {
+            const guess = Number(guessInput.value);
+
+            if (triesLeft <= 0) {
+                gameMessage.textContent = 'No tries left. Press Reset.';
+                return;
+            }
+
+            if (!guess || guess < 1 || guess > 1000000) {
+                gameMessage.textContent = 'Enter a number between 1 and 1000000.';
+                return;
+            }
+
+            triesLeft -= 1;
+
+            if (guess === targetNumber) {
+                gameMessage.textContent = 'Nice! You guessed it! Press Reset to play again.';
+                triesLeft = 0;
+            } else if (triesLeft === 0) {
+                gameMessage.textContent = 'Game over! Number was ' + targetNumber + '. Press Reset to play again.';
+            } else if (guess < targetNumber) {
+                gameMessage.textContent = 'Too low. Tries left: ' + triesLeft;
+            } else {
+                gameMessage.textContent = 'Too high. Tries left: ' + triesLeft;
+            }
+        });
+
+        resetButton.addEventListener('click', resetGame);
+    </script>
+</body>
+</html>

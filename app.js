@@ -1,0 +1,44 @@
+const $=s=>document.querySelector(s),page=document.body.dataset.page,id=new URLSearchParams(location.search).get('id');
+document.body.id='top';const app=$('#app'),V=k=>`var(--${k})`;
+const cur={project:'projects',post:'blog',home:''}[page]??page;
+const NAV=[['now','Now'],['projects','Projects'],['blog','Blog'],['about','About']];
+document.body.insertAdjacentHTML('afterbegin',`<a class="skip" href="#app">Skip to content</a><header class="mast"><div class="wrap"><a class="brand" href="./index"><img class="logo" src="assets/logo.png" alt="">${SITE.name}</a><nav aria-label="Main">${NAV.map(([p,l])=>`<a href="${p}.html"${p===cur?' aria-current="page"':''}>${l}</a>`).join('')}<button id="theme" type="button" aria-label="Switch to night print"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></nav></div></header>`);
+document.body.insertAdjacentHTML('beforeend',`<footer><div class="wrap mono"><span>© ${new Date().getFullYear()} ${SITE.name} · Made by me, for you</span><a href="#top">Back to top ↑</a></div></footer>`);
+const root=document.documentElement,tb=$('#theme');
+const dark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+const sync=()=>tb.setAttribute('aria-label',dark()?'Switch to day print':'Switch to night print');
+tb.onclick=()=>{const n=dark()?'light':'dark';root.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}sync()};sync();
+const prose=b=>{const x=b.filter(Boolean);return x.length?x.map(t=>`<p>${t}</p>`).join(''):'<p class="fr" style="color:var(--ink-3)">The full write-up is coming soon.</p>'};
+const qbox=q=>`<blockquote class="quote fr">“${q.t}”<cite>~ ${q.by}${q.n?' / Nº '+q.n:''}</cite></blockquote>`;
+const more=m=>m&&(m.title||m.text||(m.items&&m.items.length))?`<div class="more">${m.title?`<h3 class="mono">${m.title}</h3>`:''}${m.text?`<p>${m.text}</p>`:''}${m.items&&m.items.length?`<ul class="pills">${m.items.map(i=>`<li>${i}</li>`).join('')}</ul>`:''}</div>`:'';
+const sh=(h,a)=>`<div class="sh"><h2>${h}</h2>${a||''}</div>`;
+const pHead=(t,s)=>`<div class="page-h"><h1><span class="riso" data-text="${t}">${t}</span></h1>${s?`<p class="fr">${s}</p>`:''}</div>`;
+const pCard=p=>`<a class="card" href="./project?id=${p.id}" style="--c:${V(p.c)}"><div class="bar"></div><div class="in"><span class="tag mono">${p.tag}</span><h3>${p.title}</h3><p>${p.short}</p><span class="meta mono">${p.status} →</span></div></a>`;
+const nRow=p=>`<a class="note" href="./post?id=${p.id}"><span class="yr mono">${p.year}</span><div><h3>${p.title}${p.draft?' <span class="draft mono">Draft</span>':''}</h3><p>${p.short}</p></div></a>`;
+const tile=s=>`<a class="tile" href="${s.u}" style="--c:${V(s.c)}"><span class="badge">${s.icon?`<img src="${s.icon}" alt="">`:s.b}</span><div><b>${s.n}</b><span>${s.h}</span></div></a>`;
+const nf=(w,h)=>{document.title='Not found · '+SITE.name;return `<a class="crumb mono" href="${h}">← Back</a>${pHead('Lost page','That '+w+' isn’t in the issue.')}`};
+const R={
+home(){document.title=SITE.name+' · Portfolio';const f=PROJECTS.slice(0,3).map(pCard).join(''),b=POSTS.slice(0,2).map(nRow).join('');
+ return `<div class="hero"><div><p class="mono" style="color:var(--ink-3);margin:0 0 18px">Hello, I’m</p><h1><span class="riso" data-text="${SITE.name}">${SITE.name}</span></h1><p class="fr">${SITE.tagline}</p><div class="cta"><a class="btn" href="./about">About ↘</a><a class="btn primary" href="./projects">See projects ↘</a></div></div>
+ <aside class="spec" aria-label="Specimen card"><div class="hd mono"><span>Specimen Nº 01</span><img class="logo logo-card" src="assets/logo.png" alt=""></div><div class="halftone"></div><dl><div><dt class="mono">Age</dt><dd>20</dd></div><div><dt class="mono">Studying</dt><dd>B.Sc. Mathematics</dd></div><div><dt class="mono">Based</dt><dd>Uttar Pradesh, India</dd></div></dl><div class="blocks" aria-hidden="true">${'ABCGDW'.split('').map(k=>`<i style="background:${V(k)}"></i>`).join('')}</div></aside></div>
+ <div class="marq" aria-hidden="true">${MARQUEE.map(t=>`<span>${t}</span>`).join('<span class="st">✳</span>')}</div>
+ <section id="context">${sh('A little context',`<a class="mono" href="./about">More about me →</a>`)}<div class="ctx"><div>${CONTEXT.map(t=>`<p>${t}</p>`).join('')}${more(INTERESTS)}</div>${qbox(QUOTE)}</div></section>
+ <section>${sh('Right now',`<a class="mono" href="./now">Full page →</a>`)}<div class="now">${NOW.items.map(i=>`<div><span class="mono">${i.k}</span><b>${i.v}</b></div>`).join('')}</div></section>
+ <section>${sh('Projects',`<a class="mono" href="./projects">All projects →</a>`)}<div class="grid">${f}</div></section>
+ <section>${sh('Latest blog',`<a class="mono" href="./blog">All posts →</a>`)}<div class="notes">${b}</div></section>
+ <section id="find">${sh('Find me on')}<div class="tiles">${SOCIALS.map(tile).join('')}</div></section>`},
+projects(){document.title='Projects · '+SITE.name;const tags=['All',...new Set(PROJECTS.map(p=>p.tag))];
+ app.innerHTML=pHead('Projects','Things I’ve built and made.')+`<div class="chips" id="f"></div><div class="grid" id="g"></div>`;
+ const draw=a=>{$('#g').innerHTML=PROJECTS.filter(p=>a==='All'||p.tag===a).map(pCard).join('');$('#f').innerHTML=tags.map(t=>{const p=PROJECTS.find(x=>x.tag===t);return `<button class="chip" type="button" data-t="${t}" aria-pressed="${t===a}" style="--c:${p?V(p.c):'var(--ink)'}"><i></i>${t}</button>`}).join('');$('#f').querySelectorAll('.chip').forEach(b=>b.onclick=()=>draw(b.dataset.t))};draw('All');return null},
+project(){const p=PROJECTS.find(x=>x.id===id);if(!p)return nf('project','projects.html');document.title=p.title+' · '+SITE.name;
+ return `<a class="crumb mono" href="./projects">← All projects</a><div class="page-h"><span class="tag mono" style="border:2px solid var(--ink);padding:3px 8px;background:${V(p.c)};color:#1E1B18;display:inline-block;margin-bottom:14px">${p.tag}</span><h1><span class="riso" data-text="${p.title}">${p.title}</span></h1><p class="fr">${p.short}</p></div>
+ <dl class="facts"><div><dt class="mono">Status</dt><dd>${p.status}</dd></div><div><dt class="mono">Year</dt><dd>${p.year}</dd></div><div><dt class="mono">Built with</dt><dd>${p.stack}</dd></div></dl>
+ <div class="prose">${prose(p.body)}</div>
+ <div class="btnrow">${p.links.length?p.links.map(l=>`<a class="btn${l.p?' primary':''}" href="${l.u}" target="_blank" rel="noopener">${l.l} ↗</a>`).join(''):'<span class="mono" style="color:var(--ink-3)">No public links yet</span>'}</div>`},
+blog(){document.title='Blog · '+SITE.name;return `<div class="page-h"><p class="mono" style="margin:0 0 14px">Writing</p><h1><span class="riso" data-text="Blog">Blog</span></h1><p class="sub">Short pieces on what I’m building, reading and wondering about.</p></div><div class="notes">${POSTS.map(nRow).join('')}</div>`},
+post(){const p=POSTS.find(x=>x.id===id);if(!p)return nf('post','blog.html');document.title=p.title+' · '+SITE.name;
+ return `<a class="crumb mono" href="./blog">← All posts</a><div class="page-h"><p class="mono" style="color:var(--ink-3);margin:0 0 14px">${p.year}${p.draft?' · Draft':''}</p><h1 style="font-size:clamp(34px,7vw,80px)"><span class="riso" data-text="${p.title}">${p.title}</span></h1></div><div class="prose">${p.quote?qbox(p.quote):''}${prose(p.body)}</div>`},
+now(){document.title='Now · '+SITE.name;return pHead('Right now',`What I’m up to. Last updated ${NOW.updated}.`)+`<ul class="nowlist">${NOW.items.map((i,n)=>`<li><span class="mono" style="color:${V('ABGDCW'[n%6])}">${i.k}</span><div><b>${i.v}</b><p>${i.d}</p></div></li>`).join('')}</ul>`},
+
+about(){document.title='About · '+SITE.name;return pHead('About','A little about me.')+`<div class="about"><div class="prose"><p>I’m ${SITE.name}, a mathematics student from Uttar Pradesh, India. I finished Class 12 in 2024 and I’m now in the third year of my B.Sc.</p><p>I have a deep interest in maths and programming, and my favourite part of programming is algorithms.</p><p>I watch anime, movies and series, and I read books. They are a big part of my life because they stretch my imagination and sometimes make me question myself.</p><p>I enjoy exploring ideas that have no definite answers, the kind I wish someone had explained to me.</p>${qbox(QUOTE_ABOUT)}${more(ABOUT_MORE)}</div><ol class="tl"><li style="--c:var(--A)"><span class="mono">2024</span><b>Finished Class 12</b>PCM, UP Board</li><li style="--c:var(--B)"><span class="mono">2026</span><b>B.Sc. Mathematics</b>Learning and building</li><li style="--c:var(--W)"><span class="mono">Next</span><b>Something big</b>Coming soon</li></ol></div>${sh('Find me on')}<div class="tiles">${SOCIALS.map(tile).join('')}</div>`}};
+const out=R[page]();if(out!==null)app.innerHTML=out;
