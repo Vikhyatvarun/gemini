@@ -30,13 +30,13 @@ home(){document.title=SITE.name+' · Portfolio';const f=PROJECTS.slice(0,3).map(
 projects(){document.title='Projects · '+SITE.name;const tags=['All',...new Set(PROJECTS.map(p=>p.tag))];
  app.innerHTML=pHead('Projects','Things I’ve built and made.')+`<div class="chips" id="f"></div><div class="grid" id="g"></div>`;
  const draw=a=>{$('#g').innerHTML=PROJECTS.filter(p=>a==='All'||p.tag===a).map(pCard).join('');$('#f').innerHTML=tags.map(t=>{const p=PROJECTS.find(x=>x.tag===t);return `<button class="chip" type="button" data-t="${t}" aria-pressed="${t===a}" style="--c:${p?V(p.c):'var(--ink)'}"><i></i>${t}</button>`}).join('');$('#f').querySelectorAll('.chip').forEach(b=>b.onclick=()=>draw(b.dataset.t))};draw('All');return null},
-project(){const p=PROJECTS.find(x=>x.id===id);if(!p)return nf('project','projects.html');document.title=p.title+' · '+SITE.name;
+project(){const p=PROJECTS.find(x=>x.id===id);if(!p)return nf('project','./projects');document.title=p.title+' · '+SITE.name;
  return `<a class="crumb mono" href="./projects">← All projects</a><div class="page-h"><span class="tag mono" style="border:2px solid var(--ink);padding:3px 8px;background:${V(p.c)};color:#1E1B18;display:inline-block;margin-bottom:14px">${p.tag}</span><h1><span class="riso" data-text="${p.title}">${p.title}</span></h1><p class="fr">${p.short}</p></div>
  <dl class="facts"><div><dt class="mono">Status</dt><dd>${p.status}</dd></div><div><dt class="mono">Year</dt><dd>${p.year}</dd></div><div><dt class="mono">Built with</dt><dd>${p.stack}</dd></div></dl>
  <div class="prose">${prose(p.body)}</div>
  <div class="btnrow">${p.links.length?p.links.map(l=>`<a class="btn${l.p?' primary':''}" href="${l.u}" target="_blank" rel="noopener">${l.l} ↗</a>`).join(''):'<span class="mono" style="color:var(--ink-3)">No public links yet</span>'}</div>`},
 blog(){document.title='Blog · '+SITE.name;return `<div class="page-h"><p class="mono" style="margin:0 0 14px">Writing</p><h1><span class="riso" data-text="Blog">Blog</span></h1><p class="sub">Short pieces on what I’m building, reading and wondering about.</p></div><div class="notes">${POSTS.map(nRow).join('')}</div>`},
-post(){const p=POSTS.find(x=>x.id===id);if(!p)return nf('post','blog.html');document.title=p.title+' · '+SITE.name;
+post(){const p=POSTS.find(x=>x.id===id);if(!p)return nf('post','./blog');document.title=p.title+' · '+SITE.name;
  return `<a class="crumb mono" href="./blog">← All posts</a><div class="page-h"><p class="mono" style="color:var(--ink-3);margin:0 0 14px">${p.year}${p.draft?' · Draft':''}</p><h1 style="font-size:clamp(34px,7vw,80px)"><span class="riso" data-text="${p.title}">${p.title}</span></h1></div><div class="prose">${p.quote?qbox(p.quote):''}${prose(p.body)}</div>`},
 now(){document.title='Now · '+SITE.name;return pHead('Right now',`What I’m up to. Last updated ${NOW.updated}.`)+`<ul class="nowlist">${NOW.items.map((i,n)=>`<li><span class="mono" style="color:${V('ABGDCW'[n%6])}">${i.k}</span><div><b>${i.v}</b><p>${i.d}</p></div></li>`).join('')}</ul>`},
 
